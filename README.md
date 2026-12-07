@@ -1,0 +1,46 @@
+# Course "Python in Industrial Environment"
+## Lab #4
+
+**Author:** Wang Senhao
+**Instructor:** Kiryl Atrokhau
+**Topic:** Task tracker
+**Level:** satisfactory
+**Application:** not deployed yet
+**Repository:** to be added after the GitHub repository is created
+
+## What is implemented
+- A project split into application modules: `app/main.py` (routes), `app/db.py` (SQLite access), `app/models.py` (table and model), `app/templates/`, `app/static/`.
+- Jinja2 pages: task list, single task page, new and edit forms, all built from templates.
+- CRUD: list, create, edit and delete tasks through several route methods.
+- Search by title/description and filtering by status on the list page.
+- SQLite with one entity (`tasks`): tables are created by the application at startup, demo records are inserted when the database is empty, and data survives a restart.
+- `/docs` (FastAPI auto-generated API documentation).
+
+## Running on your computer
+Requirements: Python 3.12 or newer. Run all commands from the project root.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows; on macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Then open http://127.0.0.1:8000/ and http://127.0.0.1:8000/docs.
+
+With uv instead of venv:
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+.venv/Scripts/python.exe -m uvicorn app.main:app --reload
+```
+
+The database file is `app.db` in the project root. Set `PY4_DB_PATH` to use another location. It is ignored by git and is recreated with demo data at startup.
+
+## Deployment
+Not deployed yet at the "satisfactory" level. Planned free hosting: Render.
+
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Known limitations of the free plan: the service sleeps after 15 minutes of inactivity, and the SQLite file is reset on restart. The application creates tables and demo data at startup, so this is expected behavior.

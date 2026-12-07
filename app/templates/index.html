@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks · Task tracker{% endblock %}
+
+{% block content %}
+<h1>Tasks</h1>
+
+<form class="filters" method="get" action="/">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by title or description">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for item in statuses %}
+    <option value="{{ item }}" {% if item == status %}selected{% endif %}>{{ item }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  <a class="button" href="/tasks/new">New task</a>
+</form>
+
+{% if tasks %}
+<table>
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Status</th>
+      <th>Priority</th>
+      <th>Deadline</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td><a href="/tasks/{{ task.id }}">{{ task.title }}</a></td>
+      <td><span class="badge status-{{ task.status }}">{{ task.status }}</span></td>
+      <td>{{ task.priority }}</td>
+      <td>{{ task.deadline or "-" }}</td>
+      <td class="actions">
+        <a href="/tasks/{{ task.id }}/edit">Edit</a>
+        <form method="post" action="/tasks/{{ task.id }}/delete">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No tasks found. Try another filter or <a href="/tasks/new">create one</a>.</p>
+{% endif %}
+{% endblock %}

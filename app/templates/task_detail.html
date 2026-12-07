@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} · Task tracker{% endblock %}
+
+{% block content %}
+<a class="back" href="/">&larr; All tasks</a>
+<h1>{{ task.title }}</h1>
+
+<dl class="detail">
+  <dt>Status</dt><dd><span class="badge status-{{ task.status }}">{{ task.status }}</span></dd>
+  <dt>Priority</dt><dd>{{ task.priority }}</dd>
+  <dt>Deadline</dt><dd>{{ task.deadline or "Not set" }}</dd>
+  <dt>Description</dt><dd>{{ task.description or "No description" }}</dd>
+  <dt>Created</dt><dd>{{ task.created_at }}</dd>
+</dl>
+
+<div class="detail-actions">
+  <a class="button" href="/tasks/{{ task.id }}/edit">Edit</a>
+  <form method="post" action="/tasks/{{ task.id }}/delete">
+    <button type="submit" class="button danger">Delete</button>
+  </form>
+</div>
+{% endblock %}
