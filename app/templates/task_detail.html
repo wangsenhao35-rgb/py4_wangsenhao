@@ -7,6 +7,7 @@
 <h1>{{ task.title }}</h1>
 
 <dl class="detail">
+  <dt>Project</dt><dd>{% if project %}<a href="/projects/{{ project.id }}">{{ project.name }}</a>{% else %}Unknown{% endif %}</dd>
   <dt>Status</dt><dd><span class="badge status-{{ task.status }}">{{ task.status }}</span></dd>
   <dt>Priority</dt><dd>{{ task.priority }}</dd>
   <dt>Deadline</dt><dd>{{ task.deadline or "Not set" }}</dd>

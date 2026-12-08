@@ -8,6 +8,13 @@
 
 <form class="task-form" method="post"
       action="{% if task %}/tasks/{{ task.id }}/edit{% else %}/tasks{% endif %}">
+  <label>Project
+    <select name="project_id" required>
+      {% for project in projects %}
+      <option value="{{ project.id }}" {% if task and task.project_id == project.id %}selected{% elif not task and loop.first %}selected{% endif %}>{{ project.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
   <label>Title
     <input type="text" name="title" required value="{{ task.title if task else '' }}">
   </label>

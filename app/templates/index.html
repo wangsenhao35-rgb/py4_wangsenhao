@@ -13,6 +13,12 @@
     <option value="{{ item }}" {% if item == status %}selected{% endif %}>{{ item }}</option>
     {% endfor %}
   </select>
+  <select name="project_id">
+    <option value="">All projects</option>
+    {% for project in projects %}
+    <option value="{{ project.id }}" {% if project.id == project_id %}selected{% endif %}>{{ project.name }}</option>
+    {% endfor %}
+  </select>
   <button type="submit">Filter</button>
   <a class="button" href="/tasks/new">New task</a>
 </form>
@@ -22,6 +28,7 @@
   <thead>
     <tr>
       <th>Title</th>
+      <th>Project</th>
       <th>Status</th>
       <th>Priority</th>
       <th>Deadline</th>
@@ -32,6 +39,7 @@
     {% for task in tasks %}
     <tr>
       <td><a href="/tasks/{{ task.id }}">{{ task.title }}</a></td>
+      <td><a href="/projects/{{ task.project_id }}">{{ project_names.get(task.project_id, "-") }}</a></td>
       <td><span class="badge status-{{ task.status }}">{{ task.status }}</span></td>
       <td>{{ task.priority }}</td>
       <td>{{ task.deadline or "-" }}</td>

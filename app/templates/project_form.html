@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{% if project %}Edit project{% else %}New project{% endif %} · Task tracker{% endblock %}
+
+{% block content %}
+<a class="back" href="/projects">&larr; All projects</a>
+<h1>{% if project %}Edit project{% else %}New project{% endif %}</h1>
+
+<form class="task-form" method="post"
+      action="{% if project %}/projects/{{ project.id }}/edit{% else %}/projects{% endif %}">
+  <label>Name
+    <input type="text" name="name" required value="{{ project.name if project else '' }}">
+  </label>
+  <label>Description
+    <textarea name="description" rows="4">{{ project.description if project else '' }}</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a class="button secondary" href="/projects">Cancel</a>
+  </div>
+</form>
+{% endblock %}

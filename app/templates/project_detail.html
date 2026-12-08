@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} · Task tracker{% endblock %}
+
+{% block content %}
+<a class="back" href="/projects">&larr; All projects</a>
+<h1>{{ project.name }}</h1>
+
+<dl class="detail">
+  <dt>Description</dt><dd>{{ project.description or "No description" }}</dd>
+  <dt>Tasks</dt><dd>{{ tasks|length }}</dd>
+  <dt>Created</dt><dd>{{ project.created_at }}</dd>
+</dl>
+
+<h2>Tasks in this project</h2>
+{% if tasks %}
+<table>
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Status</th>
+      <th>Priority</th>
+      <th>Deadline</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td><a href="/tasks/{{ task.id }}">{{ task.title }}</a></td>
+      <td><span class="badge status-{{ task.status }}">{{ task.status }}</span></td>
+      <td>{{ task.priority }}</td>
+      <td>{{ task.deadline or "-" }}</td>
+      <td class="actions">
+        <a href="/tasks/{{ task.id }}/edit">Edit</a>
+        <form method="post" action="/tasks/{{ task.id }}/delete">
+          <button type="submit" class="link-button">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No tasks in this project yet.</p>
+{% endif %}
+
+<div class="detail-actions">
+  <a class="button" href="/projects/{{ project.id }}/edit">Edit project</a>
+  <a class="button secondary" href="/tasks/new">New task</a>
+  <form method="post" action="/projects/{{ project.id }}/delete">
+    <button type="submit" class="button danger">Delete project</button>
+  </form>
+</div>
+{% endblock %}

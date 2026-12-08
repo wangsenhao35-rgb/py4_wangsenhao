@@ -13,7 +13,8 @@
 - Jinja2 pages: task list, single task page, new and edit forms, all built from templates.
 - CRUD: list, create, edit and delete tasks through several route methods.
 - Search by title/description and filtering by status on the list page.
-- SQLite with one entity (`tasks`): tables are created by the application at startup, demo records are inserted when the database is empty, and data survives a restart.
+- SQLite with two related tables: `projects` and `tasks` (one-to-many). Tables are created by the application at startup, demo records are inserted when the database is empty, and data survives a restart. Foreign keys are enabled on every connection, so deleting a project removes its tasks (`ON DELETE CASCADE`) and never leaves orphans.
+- Project pages: list, detail with its tasks, create, edit and delete; tasks can be filtered by project on the list page.
 - `/docs` (FastAPI auto-generated API documentation).
 
 ## Running on your computer
