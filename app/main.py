@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import db
+from .api import router as api_router
 from .models import PRIORITIES, STATUSES
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -20,8 +21,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Task tracker", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Task tracker", version="0.3.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+app.include_router(api_router)
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
