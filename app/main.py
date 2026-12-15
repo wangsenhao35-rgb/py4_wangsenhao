@@ -1,0 +1,123 @@
+"""FastAPI application and HTML routes for the habit tracker."""
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from . import db
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+    yield
+
+
+app = FastAPI(title="Habit tracker", version="0.1.0", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+def read_values(name: str, goal: str) -> dict:
+    return {"name": name.strip(), "goal": goal.strip()}
+
+
+# --- habit pages -----------------------------------------------------------
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(request: Request, q: str = ""):
+    search = q.strip()
+    habits = db.list_habits(search=search)
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"habits": habits, "q": search},
+    )
+
+
+@app.get("/habits/new", response_class=HTMLResponse)
+def new_habit_form(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="habit_form.html",
+        context={"habit": None, "error": None},
+    )
+
+
+@app.post("/habits")
+def create_habit(
+    request: Request,
+    name: str = Form(""),
+    goal: str = Form(""),
+):
+    values = read_values(name, goal)
+    if not values["name"]:
+        return templates.TemplateResponse(
+            request=request,
+            name="habit_form.html",
+            context={"habit": values, "error": "Habit name is required."},
+            status_code=422,
+        )
+    habit_id = db.create_habit(values)
+    return RedirectResponse(url=f"/habits/{habit_id}", status_code=303)
+
+
+@app.get("/habits/{habit_id:int}", response_class=HTMLResponse)
+def habit_detail(request: Request, habit_id: int):
+    habit = db.get_habit(habit_id)
+    if habit is None:
+        raise HTTPException(status_code=404, detail="Habit not found")
+    return templates.TemplateResponse(
+        request=request,
+        name="habit_detail.html",
+        context={"habit": habit},
+    )
+
+
+@app.get("/habits/{habit_id:int}/edit", response_class=HTMLResponse)
+def edit_habit_form(request: Request, habit_id: int):
+    habit = db.get_habit(habit_id)
+    if habit is None:
+        raise HTTPException(status_code=404, detail="Habit not found")
+    return templates.TemplateResponse(
+        request=request,
+        name="habit_form.html",
+        context={"habit": habit, "error": None},
+    )
+
+
+@app.post("/habits/{habit_id:int}/edit")
+def update_habit(
+    request: Request,
+    habit_id: int,
+    name: str = Form(""),
+    goal: str = Form(""),
+):
+    habit = db.get_habit(habit_id)
+    if habit is None:
+        raise HTTPException(status_code=404, detail="Habit not found")
+    values = read_values(name, goal)
+    if not values["name"]:
+        return templates.TemplateResponse(
+            request=request,
+            name="habit_form.html",
+            context={"habit": {"id": habit_id, **values}, "error": "Habit name is required."},
+            status_code=422,
+        )
+    db.update_habit(habit_id, values)
+    return RedirectResponse(url=f"/habits/{habit_id}", status_code=303)
+
+
+@app.post("/habits/{habit_id:int}/delete")
+def delete_habit(habit_id: int):
+    if db.get_habit(habit_id) is None:
+        raise HTTPException(status_code=404, detail="Habit not found")
+    db.delete_habit(habit_id)
+    return RedirectResponse(url="/", status_code=303)

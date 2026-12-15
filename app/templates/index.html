@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Habits · Habit tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My habits</h1>
+  <a class="button" href="/habits/new">New habit</a>
+</div>
+
+<form class="filters" method="get" action="/">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name or goal">
+  <button type="submit">Search</button>
+  {% if q %}<a class="button secondary" href="/">Clear</a>{% endif %}
+</form>
+
+{% if habits %}
+<table>
+  <thead>
+    <tr>
+      <th>Habit</th>
+      <th>Goal</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for habit in habits %}
+    <tr>
+      <td><a href="/habits/{{ habit.id }}"><strong>{{ habit.name }}</strong></a></td>
+      <td>{{ habit.goal }}</td>
+      <td>{{ habit.created_at }}</td>
+      <td class="actions">
+        <a href="/habits/{{ habit.id }}/edit">Edit</a>
+        <form method="post" action="/habits/{{ habit.id }}/delete">
+          <button class="link-button" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif q %}
+<p class="empty">No habits match "{{ q }}".</p>
+{% else %}
+<p class="empty">No habits yet. Create your first habit.</p>
+{% endif %}
+{% endblock %}

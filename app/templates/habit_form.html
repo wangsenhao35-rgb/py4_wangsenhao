@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if habit and habit.id %}Edit habit{% else %}New habit{% endif %} · Habit tracker{% endblock %}
+{% block content %}
+<a class="back" href="/">&larr; All habits</a>
+<h1>{% if habit and habit.id %}Edit habit{% else %}New habit{% endif %}</h1>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form class="habit-form" method="post"
+      action="{% if habit and habit.id %}/habits/{{ habit.id }}/edit{% else %}/habits{% endif %}">
+  <label>Name
+    <input type="text" name="name" value="{{ habit.name if habit else '' }}"
+           required maxlength="100" placeholder="e.g. Read 20 pages">
+  </label>
+  <label>Goal
+    <textarea name="goal" rows="4" maxlength="300"
+              placeholder="What does doing this habit mean for you?">{{ habit.goal if habit else '' }}</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit">{% if habit and habit.id %}Save changes{% else %}Create habit{% endif %}</button>
+    <a class="button secondary" href="/">Cancel</a>
+  </div>
+</form>
+{% endblock %}

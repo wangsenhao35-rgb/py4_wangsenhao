@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ habit.name }} · Habit tracker{% endblock %}
+{% block content %}
+<a class="back" href="/">&larr; All habits</a>
+<h1>{{ habit.name }}</h1>
+
+<dl class="detail">
+  <dt>Goal</dt>
+  <dd>{% if habit.goal %}{{ habit.goal }}{% else %}<span class="muted">No goal set</span>{% endif %}</dd>
+  <dt>Created</dt>
+  <dd>{{ habit.created_at }}</dd>
+</dl>
+
+<div class="detail-actions">
+  <a class="button" href="/habits/{{ habit.id }}/edit">Edit</a>
+  <form method="post" action="/habits/{{ habit.id }}/delete">
+    <button class="button danger" type="submit">Delete</button>
+  </form>
+  <a class="button secondary" href="/">Back to list</a>
+</div>
+{% endblock %}
