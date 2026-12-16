@@ -8,29 +8,47 @@
 
 <form class="filters" method="get" action="/">
   <input type="search" name="q" value="{{ q }}" placeholder="Search by name or goal">
-  <button type="submit">Search</button>
-  {% if q %}<a class="button secondary" href="/">Clear</a>{% endif %}
+  <select name="status" aria-label="Filter by check-in status">
+    {% for value, label in filter_options %}
+    <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Apply</button>
+  {% if q or status != 'all' %}<a class="button secondary" href="/">Clear</a>{% endif %}
 </form>
 
-{% if habits %}
+{% if summaries %}
 <table>
   <thead>
     <tr>
       <th>Habit</th>
       <th>Goal</th>
-      <th>Created</th>
+      <th>Today</th>
+      <th>Last 7 days</th>
+      <th>Streak</th>
       <th>Actions</th>
     </tr>
   </thead>
   <tbody>
-    {% for habit in habits %}
+    {% for item in summaries %}
     <tr>
-      <td><a href="/habits/{{ habit.id }}"><strong>{{ habit.name }}</strong></a></td>
-      <td>{{ habit.goal }}</td>
-      <td>{{ habit.created_at }}</td>
+      <td>
+        <a href="/habits/{{ item.habit.id }}"><strong>{{ item.habit.name }}</strong></a>
+        <div class="muted small">Created {{ item.habit.created_at }}</div>
+      </td>
+      <td>{{ item.habit.goal }}</td>
+      <td>
+        {% if item.done_today %}<span class="badge done">Done</span>
+        {% else %}<span class="badge todo">Not yet</span>{% endif %}
+      </td>
+      <td>{{ item.done_last_7 }} / 7</td>
+      <td>
+        {% if item.current_streak %}{{ item.current_streak }} day{{ 's' if item.current_streak != 1 else '' }}
+        {% else %}<span class="muted">0</span>{% endif %}
+      </td>
       <td class="actions">
-        <a href="/habits/{{ habit.id }}/edit">Edit</a>
-        <form method="post" action="/habits/{{ habit.id }}/delete">
+        <a href="/habits/{{ item.habit.id }}/edit">Edit</a>
+        <form method="post" action="/habits/{{ item.habit.id }}/delete">
           <button class="link-button" type="submit">Delete</button>
         </form>
       </td>
@@ -38,8 +56,8 @@
     {% endfor %}
   </tbody>
 </table>
-{% elif q %}
-<p class="empty">No habits match "{{ q }}".</p>
+{% elif q or status != 'all' %}
+<p class="empty">No habits match the current search or filter.</p>
 {% else %}
 <p class="empty">No habits yet. Create your first habit.</p>
 {% endif %}

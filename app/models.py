@@ -11,6 +11,17 @@ CREATE TABLE IF NOT EXISTS habits (
 )
 """
 
+CREATE_CHECKINS_TABLE = """
+CREATE TABLE IF NOT EXISTS checkins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 1 CHECK (done IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (habit_id, date)
+)
+"""
+
 
 @dataclass
 class Habit:
@@ -18,3 +29,33 @@ class Habit:
     name: str
     goal: str
     created_at: str
+
+
+@dataclass
+class Checkin:
+    id: int
+    habit_id: int
+    date: str
+    done: bool
+    created_at: str
+
+
+@dataclass
+class HabitSummary:
+    """A habit together with its check-in information for the list page."""
+
+    habit: Habit
+    done_today: bool
+    done_last_7: int
+    current_streak: int
+
+
+@dataclass
+class DayStatus:
+    """One day in the recent-days check-in strip."""
+
+    date: str
+    weekday: str
+    day_number: int
+    done: bool
+    is_today: bool

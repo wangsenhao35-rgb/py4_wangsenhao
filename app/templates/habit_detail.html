@@ -11,6 +11,64 @@
   <dd>{{ habit.created_at }}</dd>
 </dl>
 
+<section class="stats" aria-label="Statistics">
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.current_streak }}</span>
+    <span class="stat-label">Current streak (days)</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.best_streak }}</span>
+    <span class="stat-label">Best streak (days)</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.completed_last_7 }} / 7</span>
+    <span class="stat-label">Completed last 7 days</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.total_done }}</span>
+    <span class="stat-label">Total check-ins</span>
+  </div>
+</section>
+
+<section class="checkins" id="checkins">
+  <h2>Today</h2>
+  <div class="today-card {% if stats.done_today %}is-done{% endif %}">
+    <div>
+      <strong>{{ stats.today }}</strong>
+      <div>
+        {% if stats.done_today %}
+          <span class="badge done">Done today</span>
+        {% else %}
+          <span class="badge todo">Not done yet</span>
+        {% endif %}
+      </div>
+    </div>
+    <form method="post" action="/habits/{{ habit.id }}/checkins/toggle">
+      <input type="hidden" name="date" value="{{ stats.today }}">
+      {% if stats.done_today %}
+      <button class="button secondary" type="submit">Undo today's check-in</button>
+      {% else %}
+      <button class="button" type="submit">Check in for today</button>
+      {% endif %}
+    </form>
+  </div>
+
+  <h2>Last 7 days</h2>
+  <div class="week-grid">
+    {% for day in stats.week %}
+    <div class="day-card {% if day.done %}is-done{% endif %} {% if day.is_today %}is-today{% endif %}">
+      <span class="day-name">{{ day.weekday }}</span>
+      <span class="day-date">{{ day.day_number }}</span>
+      <span class="day-state">{% if day.done %}Done{% else %}Not done{% endif %}</span>
+      <form method="post" action="/habits/{{ habit.id }}/checkins/toggle">
+        <input type="hidden" name="date" value="{{ day.date }}">
+        <button class="mini-button" type="submit">{% if day.done %}Undo{% else %}Check in{% endif %}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
 <div class="detail-actions">
   <a class="button" href="/habits/{{ habit.id }}/edit">Edit</a>
   <form method="post" action="/habits/{{ habit.id }}/delete">
