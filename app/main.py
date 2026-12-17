@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import db
+from .api import router as api_router
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -28,9 +29,18 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Habit tracker", version="0.2.0", lifespan=lifespan)
+app = FastAPI(
+    title="Habit tracker",
+    version="0.3.0",
+    description=(
+        "Habit tracker with check-ins. HTML pages are served at `/`, "
+        "the JSON API at `/api` and the interactive documentation at `/docs`."
+    ),
+    lifespan=lifespan,
+)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+app.include_router(api_router)
 
 
 def read_values(name: str, goal: str) -> dict:
