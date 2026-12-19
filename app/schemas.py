@@ -8,6 +8,14 @@ NAME_MAX = 100
 GOAL_MAX = 300
 
 
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    created_at: str
+
+
 class HabitBase(BaseModel):
     name: str = Field(
         min_length=1,

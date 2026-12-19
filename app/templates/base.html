@@ -11,8 +11,17 @@
     <a class="brand" href="/">Habit tracker</a>
     <span class="subtitle">Lab #4 · Python in Industrial Environment</span>
     <nav class="nav">
+      {% if request.state.user %}
       <a href="/">Habits</a>
       <a href="/habits/new">New habit</a>
+      <span class="nav-user">{{ request.state.user.username }}</span>
+      <form method="post" action="/logout">
+        <button class="link-button nav-logout" type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a href="/login">Log in</a>
+      <a href="/register">Register</a>
+      {% endif %}
     </nav>
   </header>
   <main>

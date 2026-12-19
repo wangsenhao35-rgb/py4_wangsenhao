@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Register · Habit tracker{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Create an account</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form class="habit-form" method="post" action="/register">
+    <label>Username
+      <input type="text" name="username" value="{{ username }}" required
+             autocomplete="username" minlength="3" maxlength="32"
+             pattern="[A-Za-z0-9_.\-]{3,32}" placeholder="3-32 letters, digits, . _ -">
+    </label>
+    <label>Password
+      <input type="password" name="password" required
+             autocomplete="new-password" minlength="8" maxlength="128"
+             placeholder="At least 8 characters">
+    </label>
+    <label>Repeat password
+      <input type="password" name="password_confirm" required
+             autocomplete="new-password" minlength="8" maxlength="128">
+    </label>
+    <div class="form-actions">
+      <button type="submit">Register</button>
+      <a class="button secondary" href="/login">I already have an account</a>
+    </div>
+  </form>
+  <p class="muted small auth-hint">
+    Passwords are stored only as salted PBKDF2-HMAC-SHA256 hashes. Your account
+    starts with four demo habits and their check-ins, copied privately for you.
+  </p>
+</div>
+{% endblock %}
