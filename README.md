@@ -4,7 +4,7 @@
 **Author:** Wang Senhao
 **Instructor:** Kiryl Atrokhau
 **Topic:** Habits
-**Level:** satisfactory
+**Level:** excellent
 **Application:** https://py4-wangsenhao.onrender.com
 **Repository:** https://github.com/wangsenhao35-rgb/py4_wangsenhao
 
@@ -19,6 +19,7 @@
 - Check-ins (D2): on the habit page you can toggle today's check-in, see and toggle any of the last 7 days, and see the current streak, best streak, check-ins in the last 7 days and total check-ins.
 - List page (D2): shows today's status, last-7-days count and current streak for every habit; search by name or goal can be combined with a status filter (done today / not done today / active in the last 7 days / no check-ins in the last 7 days).
 - JSON API (D3): `app/api.py` and Pydantic schemas in `app/schemas.py` expose CRUD for habits and check-ins plus statistics under `/api`. Interactive documentation is at `/docs`, the schema at `/openapi.json`. HTML pages and the API work side by side.
+- Automated tests (D5): 22 pytest tests in `tests/` cover CRUD, check-in toggling and streaks, cascade delete, search and status filters, API status codes (200/201/204/401/404/409/422), registration/login/logout, PBKDF2 password hashing, login protection, data isolation between two users and legacy-schema migration. Tests use temporary SQLite files (never the working `app.db`).
 
 ## Authentication and data isolation (D4)
 
@@ -96,3 +97,35 @@ Environment variables:
 
 - `PY4_DB_PATH` — optional path of the SQLite file (default: `app.db` in the project root). Tests point it to a temporary file so they never touch the working database.
 - `SECRET_KEY` — secret used to sign the session cookie. Optional locally (a development fallback with a startup warning is used), **required in production**: set it to a long random string in the hosting environment.
+
+## Tests
+
+Run the whole suite from the project root:
+
+```bash
+# with the project virtual environment
+.venv/Scripts/python.exe -m pytest
+
+# or, after activating the virtual environment / installing requirements
+pytest -q
+```
+
+Expected result: `22 passed`.
+
+- `tests/conftest.py` sets `PY4_DB_PATH` to a fresh temporary SQLite file for every test before the app starts, so the working database `app.db` is never created or modified (a session fixture fails the run if it is).
+- `tests/test_habits.py` — habit CRUD pages, form validation, search and status filters, check-in toggle, 7-day strip, streak and week statistics, cascade delete and per-user demo copies.
+- `tests/test_api.py` — JSON API CRUD and status codes (`200`, `201`, `204`, `401`, `404`, `409`, `422`), filters, statistics and HTML/API interplay.
+- `tests/test_auth.py` — anonymous redirects, API `401`, registration validation, PBKDF2 hash storage, login/logout, `next` redirect safety, HTML + API isolation between two users, forged session rejection, public `/docs`, persistence across restart.
+- `tests/test_db.py` — password helper functions, foreign keys and unique constraints, migration of the legacy D1–D3 single-user schema.
+
+## Deployment (Render)
+
+The application is deployed as a free Render Web Service and updates automatically on every push to `main`:
+
+- **URL:** https://py4-wangsenhao.onrender.com
+- **Service:** `py4-wangsenhao` (Render Web Service, Free plan, Ohio, branch `main`, Auto-Deploy On Commit)
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Python version:** `3.12` (pinned by `.python-version`; `requirements.txt` includes `itsdangerous` for signed session cookies)
+- **Environment variables:** set `SECRET_KEY` to a long random string in Render → *Environment* (recommended for production; without it the app runs with a documented development fallback key and logs a warning at startup). `PY4_DB_PATH` is optional — if unset, the SQLite file is `app.db` in the service directory.
+- **Notes on the free plan:** the service sleeps after inactivity, so the first request after a while can take 30–60 seconds; the SQLite file lives on the ephemeral instance disk, so accounts/data created on the live site survive restarts during the same instance lifetime but are reset when Render redeploys or replaces the instance (tables are recreated at startup and demo data is copied again on each new registration).
